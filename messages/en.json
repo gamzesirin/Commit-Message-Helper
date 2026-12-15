@@ -15,25 +15,23 @@
 		"form": "Create Commit"
 	},
 	"form": {
-		"type": "Commit Type",
-		"typePlaceholder": "Select a commit type",
+		"type": "Type",
+		"typePlaceholder": "Pick a type",
 		"scope": "Scope",
-		"scopePlaceholder": "Enter a scope (e.g. auth)",
+		"scopePlaceholder": "e.g. auth",
 		"description": "Description",
-		"descriptionPlaceholder": "Enter a description",
-		"body": "Body (Optional)",
-		"bodyPlaceholder": "Detailed explanation",
-		"footer": "Footer (Optional)",
+		"descriptionPlaceholder": "e.g. add user login",
+		"body": "Body",
+		"bodyPlaceholder": "What changed, and why?",
+		"footer": "Footer",
 		"footerPlaceholder": "e.g. Closes #123",
 		"breaking": "Breaking change",
-		"breakingHint": "A change that breaks backward compatibility. Adds ! to the header.",
-		"breakingDescription": "What breaks? (Optional)",
+		"breakingHint": "Breaks backward compatibility",
+		"breakingDescription": "What breaks?",
 		"preview": "Preview",
-		"headerLength": "Header length",
-		"headerOk": "The header is within the 50 character limit.",
+		"headerLength": "Header",
 		"headerLong": "The header is over 50 characters. Try to stay under 72.",
 		"headerTooLong": "The header is over 72 characters and may be cut off in git tools.",
-		"requiredNote": "Fields marked with * are required",
 		"copy": "Copy",
 		"copyCommand": "Copy as git commit",
 		"copied": "Copied!",
@@ -42,20 +40,18 @@
 			"scopeRequired": "Scope is required",
 			"descriptionRequired": "Description is required",
 			"descriptionTooLong": "Description is too long"
-		}
+		},
+		"sectionHeader": "Header line",
+		"sectionExtras": "Extra details",
+		"optional": "optional",
+		"missingRequired": "Fill in type, scope and description to copy.",
+		"copyCommandHint": "For bash, zsh and Git Bash. Do not run it in Windows cmd.exe."
 	},
 	"guide": {
 		"whatTitle": "What is Conventional Commits?",
-		"whatText": "Conventional Commits is a specification that gives commit messages a standard format. That format makes automated versioning and changelog generation possible.",
-		"whyTitle": "Why use it?",
-		"why": {
-			"version": "Automatic version bumps",
-			"changelog": "Automatic CHANGELOG generation",
-			"history": "A consistent commit history",
-			"review": "Easier code review"
-		},
-		"structureTitle": "Commit Message Structure",
-		"typesTitle": "Commit Types",
+		"whatText": "A standard that has everyone write commit messages in the same format. History stays consistent, and version numbers and the CHANGELOG can be generated automatically.",
+		"structureTitle": "Message structure",
+		"typesTitle": "Commit types",
 		"types": {
 			"feat": "A new feature",
 			"fix": "A bug fix",
@@ -69,17 +65,14 @@
 			"chore": "Other changes",
 			"revert": "Reverting a previous commit"
 		},
-		"breakingTitle": "Breaking Change",
-		"breakingText": "For changes that break backward compatibility, add ! after the type or scope and explain what breaks in a BREAKING CHANGE: footer. Release tools treat this as a major version bump.",
-		"examplesTitle": "Detailed Examples",
+		"breakingTitle": "Breaking change",
+		"breakingText": "For changes that break backward compatibility, add ! after the type or scope and say what breaks in the footer.",
+		"examplesTitle": "Examples",
 		"examples": {
 			"feat": "feat(auth): add user login",
 			"fix": "fix(api): resolve user data fetch error",
 			"docs": "docs: update installation steps",
-			"style": "style: format code",
-			"refactor": "refactor(user): rename variables",
-			"test": "test: add user login tests",
-			"chore": "chore: update package dependencies"
+			"refactor": "refactor(user): rename variables"
 		}
 	}
 }

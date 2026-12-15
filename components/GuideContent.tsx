@@ -1,92 +1,74 @@
 'use client'
 
-import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { commitTypeEnum } from '@/lib/schemas/commit-form-schema'
-import { cn } from '@/lib/utils'
 
-const WHY_KEYS = ['version', 'changelog', 'history', 'review'] as const
-const EXAMPLE_KEYS = ['feat', 'fix', 'docs', 'style', 'refactor', 'test', 'chore'] as const
+const EXAMPLE_KEYS = ['feat', 'fix', 'docs', 'refactor'] as const
 
 const codeBlock = 'rounded-md bg-neutral-100 dark:bg-neutral-900 font-mono text-xs leading-5'
 
-function Panel({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+function Section({ title, className = '', children }: { title: string; className?: string; children: React.ReactNode }) {
 	return (
-		<section
-			className={cn(
-				'rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/40 p-3',
-				className
-			)}
-		>
-			<h2 className="mb-2 text-sm font-semibold">{title}</h2>
+		<section className={`space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800 ${className}`}>
+			{/* uppercase yok: Türkçe sayfada "Commit" kelimesi "COMMİT" olurdu */}
+			<h2 className="text-sm font-semibold">{title}</h2>
 			{children}
 		</section>
 	)
 }
 
-/** Geniş ekranda kaydırmadan tek bakışta okunacak şekilde üç sütuna yayılır. */
+/** Solda "nedir, nasıl yazılır", sağda "hangi tür, nasıl görünür". Geniş ekranda kaydırmadan sığar. */
 export function GuideContent() {
 	const t = useTranslations('guide')
 
 	return (
-		<div className="grid gap-3 lg:h-full lg:grid-cols-[1fr_1fr_1.25fr]">
-			<div className="flex flex-col gap-3">
-				<Panel title={t('whatTitle')}>
-					<p className="text-[13px] leading-5 text-muted-foreground">{t('whatText')}</p>
-				</Panel>
+		<div className="grid gap-4 lg:h-full lg:grid-cols-2">
+			<div className="flex flex-col gap-4">
+				<Section title={t('whatTitle')}>
+					<p className="text-sm leading-6">{t('whatText')}</p>
+				</Section>
 
-				<Panel title={t('whyTitle')}>
-					<ul className="space-y-1.5 text-[13px] leading-5">
-						{WHY_KEYS.map((key) => (
-							<li key={key} className="flex items-start gap-2">
-								<Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
-								{t(`why.${key}`)}
-							</li>
-						))}
-					</ul>
-				</Panel>
-
-				<Panel title={t('structureTitle')} className="lg:flex-1">
-					<pre className={cn(codeBlock, 'whitespace-pre-wrap break-words p-3')}>
+				<Section title={t('structureTitle')}>
+					<pre className={`${codeBlock} whitespace-pre-wrap break-words p-3`}>
 						<code>{`<type>[scope][!]: <description>
 
 [optional body]
 
 [optional footer(s)]`}</code>
 					</pre>
-				</Panel>
-			</div>
+				</Section>
 
-			<Panel title={t('typesTitle')}>
-				<ul className="space-y-1.5 text-[13px] leading-5">
-					{commitTypeEnum.options.map((type) => (
-						<li key={type} className="grid grid-cols-[4.5rem_1fr] gap-2">
-							<code className="font-mono font-semibold">{type}</code>
-							<span className="text-muted-foreground">{t(`types.${type}`)}</span>
-						</li>
-					))}
-				</ul>
-			</Panel>
-
-			<div className="flex flex-col gap-3">
-				<Panel title={t('breakingTitle')}>
-					<p className="mb-2 text-[13px] leading-5 text-muted-foreground">{t('breakingText')}</p>
-					<pre className={cn(codeBlock, 'whitespace-pre-wrap break-words p-3')}>
+				<Section title={t('breakingTitle')} className="lg:flex-1">
+					<p className="text-sm leading-6">{t('breakingText')}</p>
+					<pre className={`${codeBlock} whitespace-pre-wrap break-words p-3`}>
 						<code>{`feat(api)!: drop v1 endpoints
 
 BREAKING CHANGE: v1 endpoints are removed`}</code>
 					</pre>
-				</Panel>
+				</Section>
+			</div>
 
-				<Panel title={t('examplesTitle')} className="lg:flex-1">
-					<ul className="space-y-1">
-						{EXAMPLE_KEYS.map((key) => (
-							<li key={key}>
-								<code className={cn(codeBlock, 'block px-2 py-1')}>{t(`examples.${key}`)}</code>
+			<div className="flex flex-col gap-4">
+				<Section title={t('typesTitle')}>
+					<ul className="space-y-1.5 text-sm leading-5">
+						{commitTypeEnum.options.map((type) => (
+							<li key={type} className="grid grid-cols-[5rem_1fr] gap-3">
+								<code className="font-mono font-semibold">{type}</code>
+								<span className="text-muted-foreground">{t(`types.${type}`)}</span>
 							</li>
 						))}
 					</ul>
-				</Panel>
+				</Section>
+
+				<Section title={t('examplesTitle')} className="lg:flex-1">
+					<ul className="space-y-1.5">
+						{EXAMPLE_KEYS.map((key) => (
+							<li key={key}>
+								<code className={`${codeBlock} block px-3 py-1.5`}>{t(`examples.${key}`)}</code>
+							</li>
+						))}
+					</ul>
+				</Section>
 			</div>
 		</div>
 	)

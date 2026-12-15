@@ -9,9 +9,11 @@ interface CopyButtonProps {
 	copiedLabel: string
 	disabled?: boolean
 	variant?: ButtonProps['variant']
+	size?: ButtonProps['size']
+	title?: string
 }
 
-export function CopyButton({ text, label, copiedLabel, disabled = false, variant = 'outline' }: CopyButtonProps) {
+export function CopyButton({ text, label, copiedLabel, disabled = false, variant = 'outline', size, title }: CopyButtonProps) {
 	const [copied, setCopied] = useState(false)
 
 	const handleCopy = async (e: React.MouseEvent) => {
@@ -35,7 +37,9 @@ export function CopyButton({ text, label, copiedLabel, disabled = false, variant
 		<Button
 			onClick={handleCopy}
 			variant={variant}
-			className={`min-w-[100px] transition-all duration-200 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+			size={size}
+			title={title}
+			className={`transition-all duration-200 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
 			disabled={disabled}
 		>
 			{copied ? copiedLabel : label}

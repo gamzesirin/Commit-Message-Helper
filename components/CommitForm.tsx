@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { PreviewBox } from '@/components/PreviewBox'
 import { CopyButton } from '@/components/CopyButton'
 import {
 	generateCommitMessage,
@@ -22,6 +21,7 @@ type TextField = 'scope' | 'description' | 'body' | 'footer' | 'breakingDescript
 
 export function CommitForm() {
 	const t = useTranslations('form')
+	const tTypes = useTranslations('guide.types')
 	const {
 		watch,
 		setValue,
@@ -54,159 +54,181 @@ export function CommitForm() {
 		long: 'text-amber-600 dark:text-amber-400',
 		tooLong: 'text-red-500'
 	}[headerState]
-	const headerHint = { ok: t('headerOk'), long: t('headerLong'), tooLong: t('headerTooLong') }[headerState]
+	const headerHint = { ok: '', long: t('headerLong'), tooLong: t('headerTooLong') }[headerState]
 
 	const handleInputChange = (field: TextField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		setValue(field, e.target.value, { shouldValidate: true })
 	}
 
 	const inputClass = 'bg-white/50 dark:bg-neutral-900/50'
-	const required = <span className="text-red-500 ml-1">*</span>
+	const sectionTitle = 'text-xs font-medium uppercase tracking-wider text-muted-foreground'
+	const errorText = 'text-sm text-red-500'
 
 	return (
-		<div className="flex flex-col gap-4 lg:h-full">
-			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
-				<div className="space-y-2">
-					<Label className="flex items-center">
-						{t('type')}
-						{required}
-					</Label>
-					<Select
-						onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true })}
-					>
-						<SelectTrigger className={touchedFields.type && !formValues.type ? 'border-red-500' : ''}>
-							<SelectValue placeholder={t('typePlaceholder')} />
-						</SelectTrigger>
-						<SelectContent>
-							{commitTypeEnum.options.map((type) => (
-								<SelectItem key={type} value={type}>
-									{type}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-					{touchedFields.type && !formValues.type && (
-						<p className="text-sm text-red-500">{t('errors.typeRequired')}</p>
-					)}
-				</div>
-
-				<div className="space-y-2">
-					<Label className="flex items-center">
-						{t('scope')}
-						{required}
-					</Label>
-					<Input
-						value={formValues.scope || ''}
-						onChange={handleInputChange('scope')}
-						placeholder={t('scopePlaceholder')}
-						className={`${inputClass} ${touchedFields.scope && errors.scope ? 'border-red-500' : ''}`}
-					/>
-					{touchedFields.scope && errors.scope?.message && (
-						<p className="text-sm text-red-500">{t(`errors.${errors.scope.message}`)}</p>
-					)}
-				</div>
-
-				<div className="space-y-2 md:col-span-2 lg:col-span-1">
-					<Label className="flex items-center">
-						{t('description')}
-						{required}
-					</Label>
-					<Input
-						value={formValues.description || ''}
-						onChange={handleInputChange('description')}
-						placeholder={t('descriptionPlaceholder')}
-						className={`${inputClass} ${touchedFields.description && errors.description ? 'border-red-500' : ''}`}
-					/>
-					{touchedFields.description && errors.description?.message && (
-						<p className="text-sm text-red-500">{t(`errors.${errors.description.message}`)}</p>
-					)}
-				</div>
-			</div>
-
-			<div className="grid gap-4 lg:grid-cols-2">
-				<div className="flex flex-col gap-2">
-					<Label>{t('body')}</Label>
-					<Textarea
-						value={formValues.body || ''}
-						onChange={handleInputChange('body')}
-						placeholder={t('bodyPlaceholder')}
-						rows={4}
-						className={`${inputClass} resize-none lg:flex-1`}
-					/>
-				</div>
-
-				<div className="space-y-4">
-					<div className="space-y-3 rounded-md border border-neutral-200 dark:border-neutral-800 p-3">
-						<label className="flex items-start gap-3 cursor-pointer">
-							<input
-								type="checkbox"
-								checked={Boolean(formValues.breaking)}
-								onChange={(e) => setValue('breaking', e.target.checked)}
-								className="mt-0.5 h-4 w-4 shrink-0 accent-neutral-900 dark:accent-neutral-100"
-							/>
-							<span className="space-y-1">
-								<span className="block text-sm font-medium leading-none">{t('breaking')}</span>
-								<span className="block text-sm text-muted-foreground">{t('breakingHint')}</span>
-							</span>
-						</label>
-
-						{formValues.breaking && (
-							<Input
-								value={formValues.breakingDescription || ''}
-								onChange={handleInputChange('breakingDescription')}
-								placeholder={t('breakingDescription')}
-								aria-label={t('breakingDescription')}
-								className={inputClass}
-							/>
-						)}
+		<div className="flex flex-col gap-5 lg:h-full">
+			{/* 1. Zorunlu kısım: başlık satırını oluşturan üç alan */}
+			<section className="space-y-3">
+				<h2 className={sectionTitle}>{t('sectionHeader')}</h2>
+				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
+					<div className="space-y-2">
+						<Label>{t('type')}</Label>
+						<Select
+							onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true })}
+						>
+							{/* Seçili değerde yalnızca tür adı görünür; açıklama listede kalır */}
+							<SelectTrigger
+								className={`[&>span>span:nth-child(2)]:hidden ${
+									touchedFields.type && !formValues.type ? 'border-red-500' : ''
+								}`}
+							>
+								<SelectValue placeholder={t('typePlaceholder')} />
+							</SelectTrigger>
+							<SelectContent>
+								{commitTypeEnum.options.map((type) => (
+									<SelectItem key={type} value={type}>
+										<span className="font-mono font-medium">{type}</span>
+										<span className="ml-2 text-muted-foreground">{tTypes(type)}</span>
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						{touchedFields.type && !formValues.type && <p className={errorText}>{t('errors.typeRequired')}</p>}
 					</div>
 
 					<div className="space-y-2">
-						<Label>{t('footer')}</Label>
+						<Label htmlFor="scope">{t('scope')}</Label>
 						<Input
-							value={formValues.footer || ''}
-							onChange={handleInputChange('footer')}
-							placeholder={t('footerPlaceholder')}
-							className={inputClass}
+							id="scope"
+							value={formValues.scope || ''}
+							onChange={handleInputChange('scope')}
+							placeholder={t('scopePlaceholder')}
+							className={`${inputClass} ${touchedFields.scope && errors.scope ? 'border-red-500' : ''}`}
+						/>
+						{touchedFields.scope && errors.scope?.message && (
+							<p className={errorText}>{t(`errors.${errors.scope.message}`)}</p>
+						)}
+					</div>
+
+					<div className="space-y-2 md:col-span-2 lg:col-span-1">
+						<Label htmlFor="description">{t('description')}</Label>
+						<Input
+							id="description"
+							value={formValues.description || ''}
+							onChange={handleInputChange('description')}
+							placeholder={t('descriptionPlaceholder')}
+							className={`${inputClass} ${touchedFields.description && errors.description ? 'border-red-500' : ''}`}
+						/>
+						{touchedFields.description && errors.description?.message && (
+							<p className={errorText}>{t(`errors.${errors.description.message}`)}</p>
+						)}
+					</div>
+				</div>
+			</section>
+
+			{/* 2. Opsiyonel kısım */}
+			<section className="space-y-3">
+				<h2 className={sectionTitle}>
+					{t('sectionExtras')} <span className="normal-case tracking-normal">({t('optional')})</span>
+				</h2>
+				<div className="grid gap-4 lg:grid-cols-2">
+					<div className="flex flex-col gap-2">
+						<Label htmlFor="body">{t('body')}</Label>
+						<Textarea
+							id="body"
+							value={formValues.body || ''}
+							onChange={handleInputChange('body')}
+							placeholder={t('bodyPlaceholder')}
+							rows={3}
+							className={`${inputClass} resize-none lg:flex-1`}
+						/>
+					</div>
+
+					<div className="space-y-3">
+						<div className="space-y-2">
+							<Label htmlFor="footer">{t('footer')}</Label>
+							<Input
+								id="footer"
+								value={formValues.footer || ''}
+								onChange={handleInputChange('footer')}
+								placeholder={t('footerPlaceholder')}
+								className={inputClass}
+							/>
+						</div>
+
+						<div className="grid items-center gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr] sm:min-h-9">
+							<label className="flex cursor-pointer items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									checked={Boolean(formValues.breaking)}
+									onChange={(e) => setValue('breaking', e.target.checked)}
+									className="h-4 w-4 shrink-0 accent-neutral-900 dark:accent-neutral-100"
+								/>
+								<span className="font-medium">{t('breaking')}</span>
+							</label>
+							{formValues.breaking ? (
+								<Input
+									value={formValues.breakingDescription || ''}
+									onChange={handleInputChange('breakingDescription')}
+									placeholder={t('breakingDescription')}
+									aria-label={t('breakingDescription')}
+									className={inputClass}
+								/>
+							) : (
+								<span className="text-sm text-muted-foreground">{t('breakingHint')}</span>
+							)}
+						</div>
+					</div>
+				</div>
+			</section>
+
+			{/* 3. Sonuç: önizleme ve kopyalama tek blokta; kartta kalan yüksekliği doldurur */}
+			<section
+				className="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white/50
+				dark:border-neutral-800 dark:bg-neutral-900/50 lg:min-h-0 lg:flex-1"
+			>
+				<div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-2 dark:border-neutral-800">
+					<div className="flex items-baseline gap-3">
+						<h2 className={sectionTitle}>{t('preview')}</h2>
+						<span className={`font-mono text-xs tabular-nums ${headerColor}`}>
+							{t('headerLength')}: {headerLength}/{headerState === 'ok' ? HEADER_SOFT_LIMIT : HEADER_HARD_LIMIT}
+						</span>
+					</div>
+					<div className="flex flex-wrap gap-2">
+						<CopyButton
+							text={toGitCommitCommand(commitMessage)}
+							label={t('copyCommand')}
+							title={t('copyCommandHint')}
+							copiedLabel={t('copied')}
+							disabled={!isRequiredFieldsFilled}
+							size="sm"
+						/>
+						<CopyButton
+							text={commitMessage}
+							label={t('copy')}
+							copiedLabel={t('copied')}
+							disabled={!isRequiredFieldsFilled}
+							variant="default"
+							size="sm"
 						/>
 					</div>
 				</div>
-			</div>
 
-			{/* Önizleme formun altında tam genişlikte durur ve kartta kalan yüksekliği doldurur */}
-			<div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
-				<div className="flex items-baseline justify-between gap-4">
-					<Label>{t('preview')}</Label>
-					<span className={`text-xs font-mono tabular-nums ${headerColor}`} title={headerHint}>
-						{t('headerLength')}: {headerLength}/{headerState === 'ok' ? HEADER_SOFT_LIMIT : HEADER_HARD_LIMIT}
-					</span>
-				</div>
-				<PreviewBox message={commitMessage} className="lg:min-h-[4.5rem] lg:flex-1" />
-				{headerState !== 'ok' && (
-					<p className={`text-sm ${headerColor}`} role="status">
-						{headerHint}
+				{/* Uzun mesajda sayfa değil yalnızca bu alan kayar */}
+				<pre className="custom-scrollbar whitespace-pre-wrap break-words p-4 font-mono text-sm lg:min-h-[4rem] lg:flex-1 lg:overflow-y-auto">
+					{commitMessage}
+				</pre>
+
+				{(headerHint || !isRequiredFieldsFilled) && (
+					<p
+						role="status"
+						className={`border-t border-neutral-200 px-4 py-2 text-sm dark:border-neutral-800 ${
+							headerHint ? headerColor : 'text-muted-foreground'
+						}`}
+					>
+						{headerHint || t('missingRequired')}
 					</p>
 				)}
-			</div>
-
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<p className="text-sm text-muted-foreground">{t('requiredNote')}</p>
-				<div className="flex flex-wrap gap-2">
-					<CopyButton
-						text={toGitCommitCommand(commitMessage)}
-						label={t('copyCommand')}
-						copiedLabel={t('copied')}
-						disabled={!isRequiredFieldsFilled}
-					/>
-					<CopyButton
-						text={commitMessage}
-						label={t('copy')}
-						copiedLabel={t('copied')}
-						disabled={!isRequiredFieldsFilled}
-						variant="default"
-					/>
-				</div>
-			</div>
+			</section>
 		</div>
 	)
 }

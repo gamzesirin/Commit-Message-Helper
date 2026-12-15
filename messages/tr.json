@@ -15,25 +15,23 @@
 		"form": "Commit Oluştur"
 	},
 	"form": {
-		"type": "Commit Türü",
-		"typePlaceholder": "Commit türü seçin",
+		"type": "Tür",
+		"typePlaceholder": "Tür seç",
 		"scope": "Kapsam",
-		"scopePlaceholder": "Kapsam girin (örn: auth)",
+		"scopePlaceholder": "Örn: auth",
 		"description": "Açıklama",
-		"descriptionPlaceholder": "Açıklama girin",
-		"body": "Detay (Opsiyonel)",
-		"bodyPlaceholder": "Detaylı açıklama",
-		"footer": "Alt Bilgi (Opsiyonel)",
+		"descriptionPlaceholder": "Örn: kullanıcı girişi eklendi",
+		"body": "Detay",
+		"bodyPlaceholder": "Neyi, neden değiştirdin?",
+		"footer": "Alt bilgi",
 		"footerPlaceholder": "Örn: Closes #123",
 		"breaking": "Breaking change",
-		"breakingHint": "Geriye dönük uyumu bozan değişiklik. Başlığa ! ekler.",
-		"breakingDescription": "Ne bozuluyor? (Opsiyonel)",
+		"breakingHint": "Geriye dönük uyumu bozuyor",
+		"breakingDescription": "Ne bozuluyor?",
 		"preview": "Önizleme",
-		"headerLength": "Başlık uzunluğu",
-		"headerOk": "Başlık 50 karakter sınırının içinde.",
+		"headerLength": "Başlık",
 		"headerLong": "Başlık 50 karakteri geçti. 72 karakteri aşmamaya çalışın.",
 		"headerTooLong": "Başlık 72 karakteri aşıyor, git araçlarında kesilebilir.",
-		"requiredNote": "* ile işaretli alanlar zorunludur",
 		"copy": "Kopyala",
 		"copyCommand": "git commit olarak kopyala",
 		"copied": "Kopyalandı!",
@@ -42,20 +40,18 @@
 			"scopeRequired": "Kapsam alanı zorunludur",
 			"descriptionRequired": "Açıklama alanı zorunludur",
 			"descriptionTooLong": "Açıklama çok uzun"
-		}
+		},
+		"sectionHeader": "Başlık satırı",
+		"sectionExtras": "Ek bilgiler",
+		"optional": "opsiyonel",
+		"missingRequired": "Kopyalamak için tür, kapsam ve açıklamayı doldur.",
+		"copyCommandHint": "bash, zsh ve Git Bash için. Windows cmd.exe içinde çalıştırmayın."
 	},
 	"guide": {
-		"whatTitle": "Conventional Commits Nedir?",
-		"whatText": "Conventional Commits, commit mesajları için standart bir format sağlayan spesifikasyondur. Bu format sayesinde otomatik sürüm yönetimi ve değişiklik günlükleri (CHANGELOG) oluşturmak mümkün olur.",
-		"whyTitle": "Neden Kullanmalıyız?",
-		"why": {
-			"version": "Otomatik sürüm numarası belirleme",
-			"changelog": "Otomatik CHANGELOG oluşturma",
-			"history": "Tutarlı commit geçmişi",
-			"review": "Kolay kod inceleme süreci"
-		},
-		"structureTitle": "Commit Mesaj Yapısı",
-		"typesTitle": "Commit Türleri",
+		"whatTitle": "Conventional Commits nedir?",
+		"whatText": "Commit mesajlarını herkesin aynı biçimde yazmasını sağlayan bir standarttır. Geçmiş tutarlı olur; sürüm numarası ve değişiklik günlüğü (CHANGELOG) otomatik üretilebilir.",
+		"structureTitle": "Mesaj yapısı",
+		"typesTitle": "Commit türleri",
 		"types": {
 			"feat": "Yeni bir özellik eklendiğinde",
 			"fix": "Bir hata düzeltildiğinde",
@@ -69,17 +65,14 @@
 			"chore": "Diğer değişiklikler",
 			"revert": "Önceki bir commit geri alındığında"
 		},
-		"breakingTitle": "Breaking Change",
-		"breakingText": "Geriye dönük uyumu bozan değişikliklerde tür ya da kapsamdan sonra ! eklenir, alt bilgide de BREAKING CHANGE: ile neyin bozulduğu anlatılır. Sürüm araçları bunu major sürüm artışı olarak yorumlar.",
-		"examplesTitle": "Detaylı Örnekler",
+		"breakingTitle": "Breaking change",
+		"breakingText": "Geriye dönük uyumu bozan değişikliklerde tür ya da kapsamdan sonra ! eklenir, alt bilgide neyin bozulduğu yazılır.",
+		"examplesTitle": "Örnekler",
 		"examples": {
 			"feat": "feat(auth): kullanıcı girişi özelliği eklendi",
 			"fix": "fix(api): veri çekme hatası giderildi",
 			"docs": "docs: kurulum adımları güncellendi",
-			"style": "style: kod formatı düzenlendi",
-			"refactor": "refactor(user): değişken isimleri düzenlendi",
-			"test": "test: kullanıcı girişi testleri eklendi",
-			"chore": "chore: paket bağımlılıkları güncellendi"
+			"refactor": "refactor(user): değişken isimleri düzenlendi"
 		}
 	}
 }

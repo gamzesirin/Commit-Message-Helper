@@ -39,27 +39,24 @@ export default function Home() {
 	return (
 		<MotionConfig reducedMotion="user">
 			<AppBackground />
+			{controls}
 			{/* Geniş ekranda kart ekran yüksekliğine sığar ve sayfa kaymaz; dar ekranda normal akışta kayar. */}
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
-				className="relative z-20 mx-auto flex w-full max-w-6xl items-center p-4 lg:h-dvh lg:p-3"
+				className="relative z-20 mx-auto flex w-full max-w-5xl items-center p-4 pt-16 lg:h-dvh lg:p-3 lg:pt-14 xl:pt-3"
 			>
-				<Card className="w-full backdrop-blur-md bg-white/80 dark:bg-black/80 lg:h-full lg:max-h-[46rem]">
+				<Card className="w-full backdrop-blur-md bg-white/80 dark:bg-black/80 lg:h-full lg:max-h-[43rem]">
 					<CardContent className="p-4 sm:p-5 lg:h-full">
 						<Tabs defaultValue="guide" className="flex w-full flex-col lg:h-full">
-							<div className="mb-4 flex items-center gap-2">
-								<TabsList className="h-10 flex-1">
-									<TabsTrigger value="guide" className="flex-1">
-										{t('tabs.guide')}
-									</TabsTrigger>
-									<TabsTrigger value="form" className="flex-1">
-										{t('tabs.form')}
-									</TabsTrigger>
-								</TabsList>
-								<LanguageToggle />
-								<ThemeToggle />
-							</div>
+							<TabsList className="mb-4 h-10 w-full">
+								<TabsTrigger value="guide" className="flex-1">
+									{t('tabs.guide')}
+								</TabsTrigger>
+								<TabsTrigger value="form" className="flex-1">
+									{t('tabs.form')}
+								</TabsTrigger>
+							</TabsList>
 
 							{/* overflow-y-auto yalnızca çok kısa pencereler için yedek: içerik sığmazsa sayfa değil bu alan kayar */}
 							<TabsContent value="guide" className={panelClass}>

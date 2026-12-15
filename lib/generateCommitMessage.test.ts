@@ -115,3 +115,36 @@ describe('toGitCommitCommand', () => {
 		)
 	})
 })
+
+describe('untrusted input', () => {
+	const base = { type: 'fix', scope: 'ui', description: 'align' }
+
+	it('strips terminal escape sequences and other control characters', () => {
+		const message = generateCommitMessage({ ...base, body: 'safe\u001b[201~; rm -rf ~\u0007\u0000 text' })
+		expect(message).toBe('fix(ui): align\n\nsafe[201~; rm -rf ~ text')
+		expect(message).not.toMatch(/[\u0000-\u0008\u000B-\u001F\u007F]/)
+	})
+
+	it('strips bidirectional override characters', () => {
+		expect(generateCommitMessage({ ...base, description: 'ali‮gn' })).toBe('fix(ui): align')
+	})
+
+	it('keeps the header on a single line', () => {
+		expect(generateCommitMessage({ ...base, description: 'align\n\nBREAKING CHANGE: fake' })).toBe(
+			'fix(ui): align BREAKING CHANGE: fake'
+		)
+	})
+
+	it('normalises Windows line endings in the body', () => {
+		expect(generateCommitMessage({ ...base, body: 'line 1\r\nline 2' })).toBe('fix(ui): align\n\nline 1\nline 2')
+	})
+
+	it('cannot break out of the quoted git command', () => {
+		const command = toGitCommitCommand(
+			generateCommitMessage({ ...base, description: "x'; touch pwned; echo '", body: '$(touch pwned) `touch pwned` "$HOME"' })
+		)
+		expect(command).toBe(
+			`git commit -m 'fix(ui): x'\\''; touch pwned; echo '\\''' -m '$(touch pwned) \`touch pwned\` "$HOME"'`
+		)
+	})
+})
