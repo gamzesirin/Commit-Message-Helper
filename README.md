@@ -51,7 +51,7 @@ Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açarak
 2. "Kılavuz" sekmesinden Conventional Commits hakkında bilgi alın
 3. "Commit Oluştur" sekmesinde:
    - Commit türünü seçin
-   - Kapsamı (scope) belirtin
+   - İsterseniz kapsamı (scope) belirtin
    - Açıklama yazın
    - Detaylı açıklama ekleyin (opsiyonel)
    - Geriye dönük uyumu bozan değişikliklerde "Breaking change" kutusunu işaretleyin
