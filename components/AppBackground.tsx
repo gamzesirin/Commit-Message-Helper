@@ -1,48 +1,23 @@
 /**
- * Yalnızca Tailwind ile çizilen, hareketsiz arka plan. Motif bir git geçmişi: kenarlarda uçları sönen
- * ince dal çizgileri ve üzerlerinde commit düğümleri (ikondaki halka). Köşelerde iki yumuşak ışık var.
- * Orta alan boş kalır ki başlık ve kart rahat okunsun. Sayfa kaysa da yerinde durur.
+ * Sade, hareketsiz arka plan: üstte yumuşak bir renk ışığı ve ince çizgilerden küçük kareli bir desen.
+ * Desen yukarıdan aşağı sönerek kaybolur, böylece içeriğin arkası temiz kalır. Sayfa kaysa da yerinde durur.
  */
-
-// Tailwind sınıfları tam yazılmalı (birleştirilerek üretilirse derlemeye girmez).
-const RAILS = [
-	{ position: 'left-[6%]', visibility: '', nodes: [{ top: 'top-[24%]' }, { top: 'top-[68%]', accent: true }] },
-	{ position: 'left-[13%]', visibility: 'hidden md:block', nodes: [{ top: 'top-[46%]' }] },
-	{ position: 'right-[13%]', visibility: 'hidden md:block', nodes: [{ top: 'top-[58%]' }] },
-	{ position: 'right-[6%]', visibility: '', nodes: [{ top: 'top-[30%]', accent: true }, { top: 'top-[76%]' }] }
-]
-
 export function AppBackground() {
 	return (
-		<div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden bg-white dark:bg-neutral-950">
+		<div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-background">
+			{/* renk: üstten yayılan mor-mavi ışık */}
 			<div
-				className="absolute inset-0
-				bg-[radial-gradient(ellipse_55%_60%_at_12%_0%,theme(colors.emerald.200/60%),transparent_70%)]
-				dark:bg-[radial-gradient(ellipse_55%_60%_at_12%_0%,theme(colors.emerald.500/18%),transparent_70%)]"
+				className="absolute inset-x-0 top-0 h-[32rem]
+				bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,theme(colors.indigo.300/45%),transparent_70%)]
+				dark:bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,theme(colors.indigo.500/22%),transparent_70%)]"
 			/>
+			{/* desen: 24 piksellik ince çizgili kareler */}
 			<div
-				className="absolute inset-0
-				bg-[radial-gradient(ellipse_55%_60%_at_92%_100%,theme(colors.sky.200/55%),transparent_70%)]
-				dark:bg-[radial-gradient(ellipse_55%_60%_at_92%_100%,theme(colors.sky.500/14%),transparent_70%)]"
+				className="absolute inset-0 bg-[size:24px_24px]
+				bg-[linear-gradient(to_right,theme(colors.indigo.900/9%)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.indigo.900/9%)_1px,transparent_1px)]
+				dark:bg-[linear-gradient(to_right,theme(colors.indigo.200/7%)_1px,transparent_1px),linear-gradient(to_bottom,theme(colors.indigo.200/7%)_1px,transparent_1px)]
+				[mask-image:radial-gradient(ellipse_80%_75%_at_50%_0%,black_30%,transparent_100%)]"
 			/>
-
-			{RAILS.map((rail) => (
-				<div
-					key={rail.position}
-					className={`absolute inset-y-0 w-px bg-gradient-to-b from-transparent via-neutral-300 to-transparent dark:via-neutral-700 ${rail.position} ${rail.visibility}`}
-				>
-					{rail.nodes.map((node) => (
-						<span
-							key={node.top}
-							className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 bg-white dark:bg-neutral-950 ${node.top} ${
-								node.accent
-									? 'border-emerald-400 shadow-[0_0_0_5px_theme(colors.emerald.400/15%)]'
-									: 'border-neutral-300 dark:border-neutral-600'
-							}`}
-						/>
-					))}
-				</div>
-			))}
 		</div>
 	)
 }

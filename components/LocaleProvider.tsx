@@ -38,7 +38,6 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
 	useEffect(() => {
 		document.documentElement.lang = locale
-		document.title = messages[locale].meta.title
 	}, [locale])
 
 	const setLocale = useCallback((next: Locale) => {
@@ -52,6 +51,8 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
 	return (
 		<LocaleContext.Provider value={{ locale, setLocale }}>
+			{/* Başlık burada çizilir (React <title>'ı <head>'e taşır); document.title'ı elle yazınca yenilemede Türkçeye dönüyordu */}
+			<title>{messages[locale].meta.title}</title>
 			<NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
 				{children}
 			</NextIntlClientProvider>

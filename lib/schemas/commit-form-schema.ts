@@ -17,8 +17,9 @@ export const commitTypeEnum = z.enum([
 // Hata mesajları çeviri anahtarıdır: messages/*.json içindeki form.errors.<anahtar>
 export const commitFormSchema = z.object({
 	type: commitTypeEnum,
-	scope: z.string().min(1, 'scopeRequired'),
-	description: z.string().min(1, 'descriptionRequired').max(100, 'descriptionTooLong'),
+	// Conventional Commits'te kapsam opsiyoneldir
+	scope: z.string().optional(),
+	description: z.string().trim().min(1, 'descriptionRequired').max(100, 'descriptionTooLong'),
 	body: z.string().optional(),
 	footer: z.string().optional(),
 	breaking: z.boolean().optional(),

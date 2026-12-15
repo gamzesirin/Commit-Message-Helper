@@ -3,7 +3,8 @@
 		"title": "Commit Message Helper"
 	},
 	"landing": {
-		"start": "Write your commit"
+		"start": "Write your commit",
+		"tagline": "Fill in, preview and copy a Conventional Commits message."
 	},
 	"common": {
 		"toggleTheme": "Toggle theme",
@@ -24,28 +25,28 @@
 		"body": "Body",
 		"bodyPlaceholder": "What changed, and why?",
 		"footer": "Footer",
-		"footerPlaceholder": "e.g. Closes #123",
+		"footerPlaceholder": "e.g. Closes #123 (one per line)",
 		"breaking": "Breaking change",
 		"breakingHint": "Breaks backward compatibility",
 		"breakingDescription": "What breaks?",
 		"preview": "Preview",
 		"headerLength": "Header",
-		"headerLong": "The header is over 50 characters. Try to stay under 72.",
+		"headerLong": "The header is over 50 characters. Try to keep it within 72.",
 		"headerTooLong": "The header is over 72 characters and may be cut off in git tools.",
 		"copy": "Copy",
 		"copyCommand": "Copy as git commit",
 		"copied": "Copied!",
 		"errors": {
 			"typeRequired": "A commit type is required",
-			"scopeRequired": "Scope is required",
 			"descriptionRequired": "Description is required",
 			"descriptionTooLong": "Description is too long"
 		},
 		"sectionHeader": "Header line",
 		"sectionExtras": "Extra details",
 		"optional": "optional",
-		"missingRequired": "Fill in type, scope and description to copy.",
-		"copyCommandHint": "For bash, zsh and Git Bash. Do not run it in Windows cmd.exe."
+		"missingRequired": "Fill in type and description to copy.",
+		"copyCommandHint": "For bash, zsh and Git Bash. Do not run it in Windows cmd.exe.",
+		"clear": "Clear"
 	},
 	"guide": {
 		"whatTitle": "What is Conventional Commits?",
@@ -71,8 +72,7 @@
 		"examples": {
 			"feat": "feat(auth): add user login",
 			"fix": "fix(api): resolve user data fetch error",
-			"docs": "docs: update installation steps",
-			"refactor": "refactor(user): rename variables"
+			"docs": "docs: update installation steps"
 		}
 	}
 }

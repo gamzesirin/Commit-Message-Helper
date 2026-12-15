@@ -3,7 +3,8 @@
 		"title": "Commit Mesaj Yardımcısı"
 	},
 	"landing": {
-		"start": "Commit'ini yaz"
+		"start": "Commit'ini yaz",
+		"tagline": "Conventional Commits mesajını doldur, önizle, kopyala."
 	},
 	"common": {
 		"toggleTheme": "Temayı değiştir",
@@ -24,28 +25,28 @@
 		"body": "Detay",
 		"bodyPlaceholder": "Neyi, neden değiştirdin?",
 		"footer": "Alt bilgi",
-		"footerPlaceholder": "Örn: Closes #123",
+		"footerPlaceholder": "Örn: Closes #123 (her satıra bir tane)",
 		"breaking": "Breaking change",
 		"breakingHint": "Geriye dönük uyumu bozuyor",
 		"breakingDescription": "Ne bozuluyor?",
 		"preview": "Önizleme",
 		"headerLength": "Başlık",
-		"headerLong": "Başlık 50 karakteri geçti. 72 karakteri aşmamaya çalışın.",
+		"headerLong": "Başlık 50 karakteri geçti. 72 karakteri aşmamaya çalış.",
 		"headerTooLong": "Başlık 72 karakteri aşıyor, git araçlarında kesilebilir.",
 		"copy": "Kopyala",
 		"copyCommand": "git commit olarak kopyala",
 		"copied": "Kopyalandı!",
 		"errors": {
 			"typeRequired": "Commit türü seçilmesi zorunludur",
-			"scopeRequired": "Kapsam alanı zorunludur",
 			"descriptionRequired": "Açıklama alanı zorunludur",
 			"descriptionTooLong": "Açıklama çok uzun"
 		},
 		"sectionHeader": "Başlık satırı",
 		"sectionExtras": "Ek bilgiler",
 		"optional": "opsiyonel",
-		"missingRequired": "Kopyalamak için tür, kapsam ve açıklamayı doldur.",
-		"copyCommandHint": "bash, zsh ve Git Bash için. Windows cmd.exe içinde çalıştırmayın."
+		"missingRequired": "Kopyalamak için tür ve açıklamayı doldur.",
+		"copyCommandHint": "bash, zsh ve Git Bash için. Windows cmd.exe içinde çalıştırmayın.",
+		"clear": "Temizle"
 	},
 	"guide": {
 		"whatTitle": "Conventional Commits nedir?",
@@ -61,7 +62,7 @@
 			"perf": "Performans iyileştirmelerinde",
 			"test": "Test eklendiğinde veya düzeltildiğinde",
 			"build": "Build sistemini etkileyen değişikliklerde",
-			"ci": "CI konfigürasyonlarında değişiklik",
+			"ci": "CI yapılandırması değişikliklerinde",
 			"chore": "Diğer değişiklikler",
 			"revert": "Önceki bir commit geri alındığında"
 		},
@@ -71,8 +72,7 @@
 		"examples": {
 			"feat": "feat(auth): kullanıcı girişi özelliği eklendi",
 			"fix": "fix(api): veri çekme hatası giderildi",
-			"docs": "docs: kurulum adımları güncellendi",
-			"refactor": "refactor(user): değişken isimleri düzenlendi"
+			"docs": "docs: kurulum adımları güncellendi"
 		}
 	}
 }

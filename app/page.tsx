@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageToggle } from '@/components/LanguageToggle'
@@ -15,23 +15,49 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 // -mx-1 px-1: kaydırma alanı odak çerçevelerini kenardan kesmesin
 const panelClass = 'mt-0 -mx-1 px-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar'
 
+type View = 'landing' | 'guide' | 'form'
+
+// Görünüm adresteki # ile tutulur: geri tuşu giriş ekranına döner, yenileme aynı sekmede kalır
+const viewFromHash = (): View => (window.location.hash === '#form' ? 'form' : window.location.hash === '#guide' ? 'guide' : 'landing')
+
 export default function Home() {
-	const [isStarted, setIsStarted] = useState(false)
+	const [view, setView] = useState<View>('landing')
+
+	useEffect(() => {
+		const sync = () => setView(viewFromHash())
+		sync()
+		window.addEventListener('popstate', sync)
+		window.addEventListener('hashchange', sync)
+		return () => {
+			window.removeEventListener('popstate', sync)
+			window.removeEventListener('hashchange', sync)
+		}
+	}, [])
+
+	// Başlangıç geçmişe yeni kayıt ekler (geri tuşu çalışsın); sekme değişimi kaydı günceller (geçmiş şişmesin)
+	const start = () => {
+		window.history.pushState(null, '', '#guide')
+		setView('guide')
+	}
+	const changeTab = (tab: string) => {
+		window.history.replaceState(null, '', `#${tab}`)
+		setView(tab as View)
+	}
 	const t = useTranslations()
 
 	const controls = (
-		<div className="fixed top-4 right-4 z-30 flex items-center gap-1">
+		<div className="absolute right-4 top-4 z-30 flex items-center gap-1 lg:fixed">
 			<LanguageToggle />
 			<ThemeToggle />
 		</div>
 	)
 
-	if (!isStarted) {
+	if (view === 'landing') {
 		return (
 			<MotionConfig reducedMotion="user">
 				<AppBackground />
 				{controls}
-				<Landing title={t('meta.title')} startLabel={t('landing.start')} onStart={() => setIsStarted(true)} />
+				<Landing title={t('meta.title')} tagline={t('landing.tagline')} startLabel={t('landing.start')} onStart={start} />
 			</MotionConfig>
 		)
 	}
@@ -44,11 +70,11 @@ export default function Home() {
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
-				className="relative z-20 mx-auto flex w-full max-w-5xl items-center p-4 pt-16 lg:h-dvh lg:p-3 lg:pt-14 xl:pt-3"
+				className="relative z-20 mx-auto flex w-full max-w-5xl items-center p-4 pt-16 lg:h-dvh lg:p-4 lg:pt-14 xl:pt-4"
 			>
-				<Card className="w-full backdrop-blur-md bg-white/80 dark:bg-black/80 lg:h-full lg:max-h-[43rem]">
+				<Card className="w-full rounded-xl border bg-card shadow-sm lg:h-full lg:max-h-[43rem]">
 					<CardContent className="p-4 sm:p-5 lg:h-full">
-						<Tabs defaultValue="guide" className="flex w-full flex-col lg:h-full">
+						<Tabs value={view} onValueChange={changeTab} className="flex w-full flex-col lg:h-full">
 							<TabsList className="mb-4 h-10 w-full">
 								<TabsTrigger value="guide" className="flex-1">
 									{t('tabs.guide')}

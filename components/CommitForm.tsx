@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -9,13 +10,28 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { CopyButton } from '@/components/CopyButton'
+import { Button } from '@/components/ui/button'
 import {
 	generateCommitMessage,
 	getHeaderLength,
+	isHeaderComplete,
 	toGitCommitCommand,
 	HEADER_HARD_LIMIT,
 	HEADER_SOFT_LIMIT
 } from '@/lib/generateCommitMessage'
+
+// Taslak sekme açık kaldıkça saklanır: sayfa yenilenince form sıfırlanmaz, sekme kapanınca silinir
+const DRAFT_KEY = 'commit-draft'
+
+const EMPTY_FORM = {
+	type: undefined,
+	scope: '',
+	description: '',
+	body: '',
+	footer: '',
+	breaking: false,
+	breakingDescription: ''
+}
 
 type TextField = 'scope' | 'description' | 'body' | 'footer' | 'breakingDescription'
 
@@ -25,27 +41,54 @@ export function CommitForm() {
 	const {
 		watch,
 		setValue,
+		reset,
 		formState: { errors, touchedFields }
 	} = useForm<CommitFormData>({
 		resolver: zodResolver(commitFormSchema),
 		mode: 'onTouched',
-		defaultValues: {
-			type: undefined,
-			scope: '',
-			description: '',
-			body: '',
-			footer: '',
-			breaking: false,
-			breakingDescription: ''
-		},
+		defaultValues: EMPTY_FORM,
 		reValidateMode: 'onChange'
 	})
 
 	const formValues = watch()
+
+	// Taslağı yükle (yalnızca ilk açılışta), sonra her değişiklikte kaydet
+	const draftLoaded = useRef(false)
+	useEffect(() => {
+		try {
+			const saved = commitFormSchema.partial().safeParse(JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? 'null'))
+			if (saved.success) reset({ ...EMPTY_FORM, ...saved.data })
+		} catch {
+			// bozuk ya da erişilemeyen kayıt: boş formla devam
+		}
+		draftLoaded.current = true
+	}, [reset])
+
+	const draft = JSON.stringify(formValues)
+	useEffect(() => {
+		if (!draftLoaded.current) return
+		try {
+			window.sessionStorage.setItem(DRAFT_KEY, draft)
+		} catch {
+			// kayıt yapılamazsa form yine çalışır
+		}
+	}, [draft])
+
+	const isEmpty = draft === JSON.stringify(EMPTY_FORM)
+	const clearForm = () => {
+		reset(EMPTY_FORM)
+		try {
+			window.sessionStorage.removeItem(DRAFT_KEY)
+		} catch {
+			// yok sayılır
+		}
+	}
 	const commitMessage = generateCommitMessage(formValues)
 	const headerLength = getHeaderLength(formValues)
 
-	const isRequiredFieldsFilled = Boolean(formValues.type && formValues.scope && formValues.description)
+	// Yalnızca boşluk içeren alan dolu sayılmaz; şemanın reddettiği (ör. çok uzun açıklama) mesaj da kopyalanamaz
+	const hasErrors = Boolean(errors.type || errors.description)
+	const isRequiredFieldsFilled = isHeaderComplete(formValues) && !hasErrors
 
 	const headerState =
 		headerLength > HEADER_HARD_LIMIT ? 'tooLong' : headerLength > HEADER_SOFT_LIMIT ? 'long' : 'ok'
@@ -57,10 +100,10 @@ export function CommitForm() {
 	const headerHint = { ok: '', long: t('headerLong'), tooLong: t('headerTooLong') }[headerState]
 
 	const handleInputChange = (field: TextField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-		setValue(field, e.target.value, { shouldValidate: true })
+		setValue(field, e.target.value, { shouldValidate: true, shouldTouch: true })
 	}
 
-	const inputClass = 'bg-white/50 dark:bg-neutral-900/50'
+	const inputClass = 'bg-background'
 	const sectionTitle = 'text-xs font-medium uppercase tracking-wider text-muted-foreground'
 	const errorText = 'text-sm text-red-500'
 
@@ -68,12 +111,21 @@ export function CommitForm() {
 		<div className="flex flex-col gap-5 lg:h-full">
 			{/* 1. Zorunlu kısım: başlık satırını oluşturan üç alan */}
 			<section className="space-y-3">
-				<h2 className={sectionTitle}>{t('sectionHeader')}</h2>
+				<div className="flex h-5 items-center justify-between">
+					<h2 className={sectionTitle}>{t('sectionHeader')}</h2>
+					{!isEmpty && (
+						<Button variant="ghost" size="sm" className="h-7 px-2 text-muted-foreground" onClick={clearForm}>
+							{t('clear')}
+						</Button>
+					)}
+				</div>
 				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
 					<div className="space-y-2">
 						<Label>{t('type')}</Label>
+						{/* value verilir ki yüklenen taslak ve Temizle seçimi de güncellesin */}
 						<Select
-							onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true })}
+							value={formValues.type ?? ''}
+							onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true, shouldTouch: true })}
 						>
 							{/* Seçili değerde yalnızca tür adı görünür; açıklama listede kalır */}
 							<SelectTrigger
@@ -96,17 +148,16 @@ export function CommitForm() {
 					</div>
 
 					<div className="space-y-2">
-						<Label htmlFor="scope">{t('scope')}</Label>
+						<Label htmlFor="scope">
+							{t('scope')} <span className="font-normal text-muted-foreground">({t('optional')})</span>
+						</Label>
 						<Input
 							id="scope"
 							value={formValues.scope || ''}
 							onChange={handleInputChange('scope')}
 							placeholder={t('scopePlaceholder')}
-							className={`${inputClass} ${touchedFields.scope && errors.scope ? 'border-red-500' : ''}`}
+							className={inputClass}
 						/>
-						{touchedFields.scope && errors.scope?.message && (
-							<p className={errorText}>{t(`errors.${errors.scope.message}`)}</p>
-						)}
 					</div>
 
 					<div className="space-y-2 md:col-span-2 lg:col-span-1">
@@ -144,14 +195,16 @@ export function CommitForm() {
 					</div>
 
 					<div className="space-y-3">
-						<div className="space-y-2">
+						<div className="flex flex-col gap-2">
 							<Label htmlFor="footer">{t('footer')}</Label>
-							<Input
+							{/* Çok satırlı: her satıra bir alt bilgi (Closes #1, Refs #2 ...) yazılabilsin */}
+							<Textarea
 								id="footer"
 								value={formValues.footer || ''}
 								onChange={handleInputChange('footer')}
 								placeholder={t('footerPlaceholder')}
-								className={inputClass}
+								rows={2}
+								className={`${inputClass} min-h-0 resize-none`}
 							/>
 						</div>
 
@@ -183,10 +236,9 @@ export function CommitForm() {
 
 			{/* 3. Sonuç: önizleme ve kopyalama tek blokta; kartta kalan yüksekliği doldurur */}
 			<section
-				className="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white/50
-				dark:border-neutral-800 dark:bg-neutral-900/50 lg:min-h-0 lg:flex-1"
+				className="flex flex-col overflow-hidden rounded-lg border bg-muted/40 lg:min-h-[11rem] lg:flex-1"
 			>
-				<div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-2 dark:border-neutral-800">
+				<div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
 					<div className="flex items-baseline gap-3">
 						<h2 className={sectionTitle}>{t('preview')}</h2>
 						<span className={`font-mono text-xs tabular-nums ${headerColor}`}>
@@ -218,10 +270,10 @@ export function CommitForm() {
 					{commitMessage}
 				</pre>
 
-				{(headerHint || !isRequiredFieldsFilled) && (
+				{(headerHint || !isHeaderComplete(formValues)) && (
 					<p
 						role="status"
-						className={`border-t border-neutral-200 px-4 py-2 text-sm dark:border-neutral-800 ${
+						className={`border-t px-4 py-2 text-sm ${
 							headerHint ? headerColor : 'text-muted-foreground'
 						}`}
 					>
