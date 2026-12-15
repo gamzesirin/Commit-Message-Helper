@@ -3,7 +3,7 @@
 		"title": "Commit Message Helper"
 	},
 	"landing": {
-		"start": "Get Started"
+		"start": "Write your commit"
 	},
 	"common": {
 		"toggleTheme": "Toggle theme",
@@ -28,8 +28,6 @@
 		"breaking": "Breaking change",
 		"breakingHint": "A change that breaks backward compatibility. Adds ! to the header.",
 		"breakingDescription": "What breaks? (Optional)",
-		"breakingDescriptionPlaceholder": "e.g. v1 endpoints are removed",
-		"breakingDescriptionHint": "If filled in, it is added as a BREAKING CHANGE: footer.",
 		"preview": "Preview",
 		"headerLength": "Header length",
 		"headerOk": "The header is within the 50 character limit.",
@@ -75,34 +73,13 @@
 		"breakingText": "For changes that break backward compatibility, add ! after the type or scope and explain what breaks in a BREAKING CHANGE: footer. Release tools treat this as a major version bump.",
 		"examplesTitle": "Detailed Examples",
 		"examples": {
-			"feat": {
-				"note": "(a new feature for the user)",
-				"code": "feat(auth): add user login"
-			},
-			"fix": {
-				"note": "(a bug fix for the user)",
-				"code": "fix(api): resolve user data fetch error"
-			},
-			"docs": {
-				"note": "(documentation changes)",
-				"code": "docs: update installation steps"
-			},
-			"style": {
-				"note": "(formatting, missing semicolons, etc.; no production code change)",
-				"code": "style: format code"
-			},
-			"refactor": {
-				"note": "(restructuring production code, e.g. renaming a variable)",
-				"code": "refactor(user): rename variables"
-			},
-			"test": {
-				"note": "(adding missing tests, refactoring tests)",
-				"code": "test: add user login tests"
-			},
-			"chore": {
-				"note": "(maintenance tasks, etc.)",
-				"code": "chore: update package dependencies"
-			}
+			"feat": "feat(auth): add user login",
+			"fix": "fix(api): resolve user data fetch error",
+			"docs": "docs: update installation steps",
+			"style": "style: format code",
+			"refactor": "refactor(user): rename variables",
+			"test": "test: add user login tests",
+			"chore": "chore: update package dependencies"
 		}
 	}
 }

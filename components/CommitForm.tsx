@@ -60,13 +60,16 @@ export function CommitForm() {
 		setValue(field, e.target.value, { shouldValidate: true })
 	}
 
+	const inputClass = 'bg-white/50 dark:bg-neutral-900/50'
+	const required = <span className="text-red-500 ml-1">*</span>
+
 	return (
-		<div className="space-y-6">
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+		<div className="flex flex-col gap-4 lg:h-full">
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr]">
 				<div className="space-y-2">
 					<Label className="flex items-center">
 						{t('type')}
-						<span className="text-red-500 ml-1">*</span>
+						{required}
 					</Label>
 					<Select
 						onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true })}
@@ -90,97 +93,95 @@ export function CommitForm() {
 				<div className="space-y-2">
 					<Label className="flex items-center">
 						{t('scope')}
-						<span className="text-red-500 ml-1">*</span>
+						{required}
 					</Label>
 					<Input
 						value={formValues.scope || ''}
 						onChange={handleInputChange('scope')}
 						placeholder={t('scopePlaceholder')}
-						className={`bg-white/50 dark:bg-neutral-900/50 ${
-							touchedFields.scope && errors.scope ? 'border-red-500' : ''
-						}`}
+						className={`${inputClass} ${touchedFields.scope && errors.scope ? 'border-red-500' : ''}`}
 					/>
 					{touchedFields.scope && errors.scope?.message && (
 						<p className="text-sm text-red-500">{t(`errors.${errors.scope.message}`)}</p>
 					)}
 				</div>
-			</div>
 
-			<div className="space-y-2">
-				<Label className="flex items-center">
-					{t('description')}
-					<span className="text-red-500 ml-1">*</span>
-				</Label>
-				<Input
-					value={formValues.description || ''}
-					onChange={handleInputChange('description')}
-					placeholder={t('descriptionPlaceholder')}
-					className={`bg-white/50 dark:bg-neutral-900/50 ${
-						touchedFields.description && errors.description ? 'border-red-500' : ''
-					}`}
-				/>
-				{touchedFields.description && errors.description?.message && (
-					<p className="text-sm text-red-500">{t(`errors.${errors.description.message}`)}</p>
-				)}
-			</div>
-
-			<div className="space-y-2">
-				<Label>{t('body')}</Label>
-				<Textarea
-					value={formValues.body || ''}
-					onChange={handleInputChange('body')}
-					placeholder={t('bodyPlaceholder')}
-					rows={3}
-					className="bg-white/50 dark:bg-neutral-900/50 resize-none"
-				/>
-			</div>
-
-			<div className="space-y-3 rounded-md border border-neutral-200 dark:border-neutral-800 p-4">
-				<label className="flex items-start gap-3 cursor-pointer">
-					<input
-						type="checkbox"
-						checked={Boolean(formValues.breaking)}
-						onChange={(e) => setValue('breaking', e.target.checked)}
-						className="mt-0.5 h-4 w-4 shrink-0 accent-neutral-900 dark:accent-neutral-100"
+				<div className="space-y-2 md:col-span-2 lg:col-span-1">
+					<Label className="flex items-center">
+						{t('description')}
+						{required}
+					</Label>
+					<Input
+						value={formValues.description || ''}
+						onChange={handleInputChange('description')}
+						placeholder={t('descriptionPlaceholder')}
+						className={`${inputClass} ${touchedFields.description && errors.description ? 'border-red-500' : ''}`}
 					/>
-					<span className="space-y-1">
-						<span className="block text-sm font-medium leading-none">{t('breaking')}</span>
-						<span className="block text-sm text-muted-foreground">{t('breakingHint')}</span>
-					</span>
-				</label>
+					{touchedFields.description && errors.description?.message && (
+						<p className="text-sm text-red-500">{t(`errors.${errors.description.message}`)}</p>
+					)}
+				</div>
+			</div>
 
-				{formValues.breaking && (
-					<div className="space-y-2">
-						<Label>{t('breakingDescription')}</Label>
-						<Input
-							value={formValues.breakingDescription || ''}
-							onChange={handleInputChange('breakingDescription')}
-							placeholder={t('breakingDescriptionPlaceholder')}
-							className="bg-white/50 dark:bg-neutral-900/50"
-						/>
-						<p className="text-sm text-muted-foreground">{t('breakingDescriptionHint')}</p>
+			<div className="grid gap-4 lg:grid-cols-2">
+				<div className="flex flex-col gap-2">
+					<Label>{t('body')}</Label>
+					<Textarea
+						value={formValues.body || ''}
+						onChange={handleInputChange('body')}
+						placeholder={t('bodyPlaceholder')}
+						rows={4}
+						className={`${inputClass} resize-none lg:flex-1`}
+					/>
+				</div>
+
+				<div className="space-y-4">
+					<div className="space-y-3 rounded-md border border-neutral-200 dark:border-neutral-800 p-3">
+						<label className="flex items-start gap-3 cursor-pointer">
+							<input
+								type="checkbox"
+								checked={Boolean(formValues.breaking)}
+								onChange={(e) => setValue('breaking', e.target.checked)}
+								className="mt-0.5 h-4 w-4 shrink-0 accent-neutral-900 dark:accent-neutral-100"
+							/>
+							<span className="space-y-1">
+								<span className="block text-sm font-medium leading-none">{t('breaking')}</span>
+								<span className="block text-sm text-muted-foreground">{t('breakingHint')}</span>
+							</span>
+						</label>
+
+						{formValues.breaking && (
+							<Input
+								value={formValues.breakingDescription || ''}
+								onChange={handleInputChange('breakingDescription')}
+								placeholder={t('breakingDescription')}
+								aria-label={t('breakingDescription')}
+								className={inputClass}
+							/>
+						)}
 					</div>
-				)}
+
+					<div className="space-y-2">
+						<Label>{t('footer')}</Label>
+						<Input
+							value={formValues.footer || ''}
+							onChange={handleInputChange('footer')}
+							placeholder={t('footerPlaceholder')}
+							className={inputClass}
+						/>
+					</div>
+				</div>
 			</div>
 
-			<div className="space-y-2">
-				<Label>{t('footer')}</Label>
-				<Input
-					value={formValues.footer || ''}
-					onChange={handleInputChange('footer')}
-					placeholder={t('footerPlaceholder')}
-					className="bg-white/50 dark:bg-neutral-900/50"
-				/>
-			</div>
-
-			<div className="space-y-2">
+			{/* Önizleme formun altında tam genişlikte durur ve kartta kalan yüksekliği doldurur */}
+			<div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
 				<div className="flex items-baseline justify-between gap-4">
 					<Label>{t('preview')}</Label>
 					<span className={`text-xs font-mono tabular-nums ${headerColor}`} title={headerHint}>
 						{t('headerLength')}: {headerLength}/{headerState === 'ok' ? HEADER_SOFT_LIMIT : HEADER_HARD_LIMIT}
 					</span>
 				</div>
-				<PreviewBox message={commitMessage} />
+				<PreviewBox message={commitMessage} className="lg:min-h-[4.5rem] lg:flex-1" />
 				{headerState !== 'ok' && (
 					<p className={`text-sm ${headerColor}`} role="status">
 						{headerHint}
@@ -188,7 +189,7 @@ export function CommitForm() {
 				)}
 			</div>
 
-			<div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<p className="text-sm text-muted-foreground">{t('requiredNote')}</p>
 				<div className="flex flex-wrap gap-2">
 					<CopyButton

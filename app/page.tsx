@@ -4,12 +4,16 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageToggle } from '@/components/LanguageToggle'
-import { BackgroundPaths } from '@/components/ui/background-paths'
-import { motion } from 'framer-motion'
+import { AppBackground } from '@/components/AppBackground'
+import { Landing } from '@/components/Landing'
+import { motion, MotionConfig } from 'framer-motion'
 import { CommitForm } from '@/components/CommitForm'
 import { GuideContent } from '@/components/GuideContent'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+
+// -mx-1 px-1: kaydırma alanı odak çerçevelerini kenardan kesmesin
+const panelClass = 'mt-0 -mx-1 px-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar'
 
 export default function Home() {
 	const [isStarted, setIsStarted] = useState(false)
@@ -24,26 +28,28 @@ export default function Home() {
 
 	if (!isStarted) {
 		return (
-			<>
+			<MotionConfig reducedMotion="user">
+				<AppBackground />
 				{controls}
-				<BackgroundPaths title={t('meta.title')} startLabel={t('landing.start')} onStart={() => setIsStarted(true)} />
-			</>
+				<Landing title={t('meta.title')} startLabel={t('landing.start')} onStart={() => setIsStarted(true)} />
+			</MotionConfig>
 		)
 	}
 
 	return (
-		<>
-			{controls}
-			<BackgroundPaths title={t('meta.title')}>
-				<motion.div
-					initial={{ opacity: 0, y: 20 }}
-					animate={{ opacity: 1, y: 0 }}
-					className="relative z-20 container mx-auto p-4 pt-16 max-w-4xl"
-				>
-					<Card className="backdrop-blur-md bg-white/80 dark:bg-black/80">
-						<CardContent className="p-6">
-							<Tabs defaultValue="guide" className="w-full">
-								<TabsList className="w-full mb-6">
+		<MotionConfig reducedMotion="user">
+			<AppBackground />
+			{/* Geniş ekranda kart ekran yüksekliğine sığar ve sayfa kaymaz; dar ekranda normal akışta kayar. */}
+			<motion.div
+				initial={{ opacity: 0, y: 20 }}
+				animate={{ opacity: 1, y: 0 }}
+				className="relative z-20 mx-auto flex w-full max-w-6xl items-center p-4 lg:h-dvh lg:p-3"
+			>
+				<Card className="w-full backdrop-blur-md bg-white/80 dark:bg-black/80 lg:h-full lg:max-h-[46rem]">
+					<CardContent className="p-4 sm:p-5 lg:h-full">
+						<Tabs defaultValue="guide" className="flex w-full flex-col lg:h-full">
+							<div className="mb-4 flex items-center gap-2">
+								<TabsList className="h-10 flex-1">
 									<TabsTrigger value="guide" className="flex-1">
 										{t('tabs.guide')}
 									</TabsTrigger>
@@ -51,21 +57,23 @@ export default function Home() {
 										{t('tabs.form')}
 									</TabsTrigger>
 								</TabsList>
+								<LanguageToggle />
+								<ThemeToggle />
+							</div>
 
-								<div className="min-h-[600px]">
-									<TabsContent value="guide" className="mt-6 h-[600px] overflow-y-auto custom-scrollbar">
-										<GuideContent />
-									</TabsContent>
+							{/* overflow-y-auto yalnızca çok kısa pencereler için yedek: içerik sığmazsa sayfa değil bu alan kayar */}
+							<TabsContent value="guide" className={panelClass}>
+								<GuideContent />
+							</TabsContent>
 
-									<TabsContent value="form" className="mt-6">
-										<CommitForm />
-									</TabsContent>
-								</div>
-							</Tabs>
-						</CardContent>
-					</Card>
-				</motion.div>
-			</BackgroundPaths>
-		</>
+							{/* forceMount: kılavuza bakıp dönünce formda yazılanlar kaybolmasın */}
+							<TabsContent value="form" forceMount className={`${panelClass} data-[state=inactive]:hidden`}>
+								<CommitForm />
+							</TabsContent>
+						</Tabs>
+					</CardContent>
+				</Card>
+			</motion.div>
+		</MotionConfig>
 	)
 }

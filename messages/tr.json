@@ -3,7 +3,7 @@
 		"title": "Commit Mesaj Yardımcısı"
 	},
 	"landing": {
-		"start": "Hızlı Başlangıç"
+		"start": "Commit'ini yaz"
 	},
 	"common": {
 		"toggleTheme": "Temayı değiştir",
@@ -28,8 +28,6 @@
 		"breaking": "Breaking change",
 		"breakingHint": "Geriye dönük uyumu bozan değişiklik. Başlığa ! ekler.",
 		"breakingDescription": "Ne bozuluyor? (Opsiyonel)",
-		"breakingDescriptionPlaceholder": "Örn: v1 uç noktaları kaldırıldı",
-		"breakingDescriptionHint": "Doldurursanız BREAKING CHANGE: alt bilgisi olarak eklenir.",
 		"preview": "Önizleme",
 		"headerLength": "Başlık uzunluğu",
 		"headerOk": "Başlık 50 karakter sınırının içinde.",
@@ -75,34 +73,13 @@
 		"breakingText": "Geriye dönük uyumu bozan değişikliklerde tür ya da kapsamdan sonra ! eklenir, alt bilgide de BREAKING CHANGE: ile neyin bozulduğu anlatılır. Sürüm araçları bunu major sürüm artışı olarak yorumlar.",
 		"examplesTitle": "Detaylı Örnekler",
 		"examples": {
-			"feat": {
-				"note": "(kullanıcı için yeni özellik)",
-				"code": "feat(auth): kullanıcı girişi özelliği eklendi"
-			},
-			"fix": {
-				"note": "(kullanıcı için hata düzeltmesi)",
-				"code": "fix(api): kullanıcı verisi çekme hatası giderildi"
-			},
-			"docs": {
-				"note": "(dokümantasyon değişiklikleri)",
-				"code": "docs: kurulum adımları güncellendi"
-			},
-			"style": {
-				"note": "(biçimlendirme, noktalı virgül eksikleri vb.; üretim kodu değişikliği yok)",
-				"code": "style: kod formatı düzenlendi"
-			},
-			"refactor": {
-				"note": "(üretim kodunun yeniden düzenlenmesi, örn. değişken yeniden adlandırma)",
-				"code": "refactor(user): değişken isimleri düzenlendi"
-			},
-			"test": {
-				"note": "(eksik testlerin eklenmesi, testlerin yeniden düzenlenmesi)",
-				"code": "test: kullanıcı girişi testleri eklendi"
-			},
-			"chore": {
-				"note": "(görev güncellemeleri vb.)",
-				"code": "chore: paket bağımlılıkları güncellendi"
-			}
+			"feat": "feat(auth): kullanıcı girişi özelliği eklendi",
+			"fix": "fix(api): veri çekme hatası giderildi",
+			"docs": "docs: kurulum adımları güncellendi",
+			"style": "style: kod formatı düzenlendi",
+			"refactor": "refactor(user): değişken isimleri düzenlendi",
+			"test": "test: kullanıcı girişi testleri eklendi",
+			"chore": "chore: paket bağımlılıkları güncellendi"
 		}
 	}
 }
