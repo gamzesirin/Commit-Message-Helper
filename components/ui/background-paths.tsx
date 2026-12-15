@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 
 interface BackgroundPathsProps {
 	title?: string
+	startLabel?: string
 	onStart?: () => void
 	children?: React.ReactNode
 }
@@ -49,7 +50,7 @@ function FloatingPaths({ position }: { position: number }) {
 	)
 }
 
-export function BackgroundPaths({ title = 'Background Paths', onStart, children }: BackgroundPathsProps) {
+export function BackgroundPaths({ title = 'Background Paths', startLabel = 'Get Started', onStart, children }: BackgroundPathsProps) {
 	const words = title.split(' ')
 
 	if (children) {
@@ -116,7 +117,7 @@ export function BackgroundPaths({ title = 'Background Paths', onStart, children 
                             group-hover:-translate-y-0.5 border border-black/10 dark:border-white/10
                             hover:shadow-md dark:hover:shadow-neutral-800/50"
 						>
-							<span className="opacity-90 group-hover:opacity-100 transition-opacity">Hızlı Başlangıç</span>
+							<span className="opacity-90 group-hover:opacity-100 transition-opacity">{startLabel}</span>
 							<span
 								className="ml-2 opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 
                                 transition-all duration-300"

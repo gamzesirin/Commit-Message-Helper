@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import {
+	generateCommitHeader,
+	generateCommitMessage,
+	getHeaderLength,
+	toGitCommitCommand
+} from './generateCommitMessage'
+
+describe('generateCommitHeader', () => {
+	it('builds type(scope): description', () => {
+		expect(generateCommitHeader({ type: 'feat', scope: 'auth', description: 'add login' })).toBe(
+			'feat(auth): add login'
+		)
+	})
+
+	it('keeps placeholders for empty fields', () => {
+		expect(generateCommitHeader({})).toBe('type(scope): description')
+		expect(generateCommitHeader({ type: 'fix' })).toBe('fix(scope): description')
+	})
+
+	it('adds ! before the colon for breaking changes', () => {
+		expect(generateCommitHeader({ type: 'feat', scope: 'api', description: 'drop v1', breaking: true })).toBe(
+			'feat(api)!: drop v1'
+		)
+	})
+
+	it('does not confuse field values with placeholder names', () => {
+		expect(generateCommitHeader({ type: 'docs', scope: 'description', description: 'explain type field' })).toBe(
+			'docs(description): explain type field'
+		)
+	})
+
+	it('trims surrounding whitespace', () => {
+		expect(generateCommitHeader({ type: 'fix', scope: ' ui ', description: '  align button ' })).toBe(
+			'fix(ui): align button'
+		)
+	})
+
+	it('omits empty parts when placeholders are off', () => {
+		expect(generateCommitHeader({ type: 'docs', description: 'update readme' }, { placeholders: false })).toBe(
+			'docs: update readme'
+		)
+	})
+})
+
+describe('getHeaderLength', () => {
+	it('is 0 when nothing is filled in', () => {
+		expect(getHeaderLength({})).toBe(0)
+		expect(getHeaderLength({ breaking: true })).toBe(0)
+	})
+
+	it('counts the whole header line including the ! marker', () => {
+		expect(getHeaderLength({ type: 'feat', scope: 'api', description: 'drop v1' })).toBe('feat(api): drop v1'.length)
+		expect(getHeaderLength({ type: 'feat', scope: 'api', description: 'drop v1', breaking: true })).toBe(
+			'feat(api)!: drop v1'.length
+		)
+	})
+})
+
+describe('generateCommitMessage', () => {
+	const base = { type: 'feat', scope: 'api', description: 'drop v1' }
+
+	it('returns only the header when there is no body or footer', () => {
+		expect(generateCommitMessage(base)).toBe('feat(api): drop v1')
+	})
+
+	it('separates body and footer with blank lines', () => {
+		expect(generateCommitMessage({ ...base, body: 'Removes old routes.', footer: 'Closes #12' })).toBe(
+			'feat(api): drop v1\n\nRemoves old routes.\n\nCloses #12'
+		)
+	})
+
+	it('ignores whitespace-only body and footer', () => {
+		expect(generateCommitMessage({ ...base, body: '  \n ', footer: ' ' })).toBe('feat(api): drop v1')
+	})
+
+	it('adds a BREAKING CHANGE footer in the same block as other footers', () => {
+		expect(
+			generateCommitMessage({
+				...base,
+				breaking: true,
+				breakingDescription: 'v1 endpoints are removed',
+				footer: 'Closes #12'
+			})
+		).toBe('feat(api)!: drop v1\n\nBREAKING CHANGE: v1 endpoints are removed\nCloses #12')
+	})
+
+	it('adds only the ! marker when the breaking description is empty', () => {
+		expect(generateCommitMessage({ ...base, breaking: true })).toBe('feat(api)!: drop v1')
+	})
+
+	it('ignores the breaking description when breaking is off', () => {
+		expect(generateCommitMessage({ ...base, breakingDescription: 'ignored' })).toBe('feat(api): drop v1')
+	})
+})
+
+describe('toGitCommitCommand', () => {
+	it('wraps a single-line message in one -m', () => {
+		expect(toGitCommitCommand('feat(api)!: drop v1')).toBe("git commit -m 'feat(api)!: drop v1'")
+	})
+
+	it('uses one -m per paragraph', () => {
+		expect(toGitCommitCommand('fix(ui): align\n\nBody line 1\nBody line 2\n\nCloses #1')).toBe(
+			"git commit -m 'fix(ui): align' -m 'Body line 1\nBody line 2' -m 'Closes #1'"
+		)
+	})
+
+	it('escapes single quotes', () => {
+		expect(toGitCommitCommand("fix(ui): don't crash")).toBe("git commit -m 'fix(ui): don'\\''t crash'")
+	})
+
+	it('leaves shell-special characters untouched inside single quotes', () => {
+		expect(toGitCommitCommand('fix(sh): handle $HOME and `cmd` and "quotes"')).toBe(
+			`git commit -m 'fix(sh): handle $HOME and \`cmd\` and "quotes"'`
+		)
+	})
+})

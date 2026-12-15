@@ -10,6 +10,10 @@ Conventional Commits standartlarına uygun commit mesajları oluşturmanıza yar
 - 📝 Conventional Commits rehberi
 - 🔍 Anlık commit mesajı önizleme
 - 🎯 Doğru commit türü seçimi için yönlendirme
+- 💥 Breaking change desteği (`!` işareti ve `BREAKING CHANGE:` alt bilgisi)
+- 📋 Mesajı ya da hazır `git commit` komutunu kopyalama
+- 📏 Başlık satırı için 50/72 karakter sayacı
+- 🌍 Türkçe ve İngilizce arayüz
 
 ## Teknolojiler
 
@@ -18,6 +22,8 @@ Conventional Commits standartlarına uygun commit mesajları oluşturmanıza yar
 - [Tailwind CSS](https://tailwindcss.com/)
 - [React Hook Form](https://react-hook-form.com/)
 - [Zod](https://zod.dev/)
+- [next-intl](https://next-intl.dev/)
+- [Vitest](https://vitest.dev/)
 
 ## Başlangıç
 
@@ -41,13 +47,23 @@ Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açarak
 
 ## Kullanım
 
-1. Ana sayfada "Get Started" butonuna tıklayın
+1. Ana sayfada "Hızlı Başlangıç" butonuna tıklayın
 2. "Kılavuz" sekmesinden Conventional Commits hakkında bilgi alın
 3. "Commit Oluştur" sekmesinde:
    - Commit türünü seçin
    - Kapsamı (scope) belirtin
    - Açıklama yazın
    - Detaylı açıklama ekleyin (opsiyonel)
+   - Geriye dönük uyumu bozan değişikliklerde "Breaking change" kutusunu işaretleyin
+   - Mesajı ya da `git commit` komutunu kopyalayın
+
+Sağ üstteki düğmelerle dili (TR/EN) ve temayı değiştirebilirsiniz. Çeviriler `messages/` klasöründedir.
+
+## Testler
+
+```bash
+npm test
+```
 
 ## Katkıda Bulunma
 

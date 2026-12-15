@@ -1,0 +1,108 @@
+{
+	"meta": {
+		"title": "Commit Mesaj Yardımcısı"
+	},
+	"landing": {
+		"start": "Hızlı Başlangıç"
+	},
+	"common": {
+		"toggleTheme": "Temayı değiştir",
+		"switchLanguage": "Switch to English",
+		"otherLocale": "EN"
+	},
+	"tabs": {
+		"guide": "Kılavuz",
+		"form": "Commit Oluştur"
+	},
+	"form": {
+		"type": "Commit Türü",
+		"typePlaceholder": "Commit türü seçin",
+		"scope": "Kapsam",
+		"scopePlaceholder": "Kapsam girin (örn: auth)",
+		"description": "Açıklama",
+		"descriptionPlaceholder": "Açıklama girin",
+		"body": "Detay (Opsiyonel)",
+		"bodyPlaceholder": "Detaylı açıklama",
+		"footer": "Alt Bilgi (Opsiyonel)",
+		"footerPlaceholder": "Örn: Closes #123",
+		"breaking": "Breaking change",
+		"breakingHint": "Geriye dönük uyumu bozan değişiklik. Başlığa ! ekler.",
+		"breakingDescription": "Ne bozuluyor? (Opsiyonel)",
+		"breakingDescriptionPlaceholder": "Örn: v1 uç noktaları kaldırıldı",
+		"breakingDescriptionHint": "Doldurursanız BREAKING CHANGE: alt bilgisi olarak eklenir.",
+		"preview": "Önizleme",
+		"headerLength": "Başlık uzunluğu",
+		"headerOk": "Başlık 50 karakter sınırının içinde.",
+		"headerLong": "Başlık 50 karakteri geçti. 72 karakteri aşmamaya çalışın.",
+		"headerTooLong": "Başlık 72 karakteri aşıyor, git araçlarında kesilebilir.",
+		"requiredNote": "* ile işaretli alanlar zorunludur",
+		"copy": "Kopyala",
+		"copyCommand": "git commit olarak kopyala",
+		"copied": "Kopyalandı!",
+		"errors": {
+			"typeRequired": "Commit türü seçilmesi zorunludur",
+			"scopeRequired": "Kapsam alanı zorunludur",
+			"descriptionRequired": "Açıklama alanı zorunludur",
+			"descriptionTooLong": "Açıklama çok uzun"
+		}
+	},
+	"guide": {
+		"whatTitle": "Conventional Commits Nedir?",
+		"whatText": "Conventional Commits, commit mesajları için standart bir format sağlayan spesifikasyondur. Bu format sayesinde otomatik sürüm yönetimi ve değişiklik günlükleri (CHANGELOG) oluşturmak mümkün olur.",
+		"whyTitle": "Neden Kullanmalıyız?",
+		"why": {
+			"version": "Otomatik sürüm numarası belirleme",
+			"changelog": "Otomatik CHANGELOG oluşturma",
+			"history": "Tutarlı commit geçmişi",
+			"review": "Kolay kod inceleme süreci"
+		},
+		"structureTitle": "Commit Mesaj Yapısı",
+		"typesTitle": "Commit Türleri",
+		"types": {
+			"feat": "Yeni bir özellik eklendiğinde",
+			"fix": "Bir hata düzeltildiğinde",
+			"docs": "Sadece dokümantasyon değişikliklerinde",
+			"style": "Kod formatı değişikliklerinde (boşluk, noktalama vb.)",
+			"refactor": "Kod yeniden düzenlendiğinde",
+			"perf": "Performans iyileştirmelerinde",
+			"test": "Test eklendiğinde veya düzeltildiğinde",
+			"build": "Build sistemini etkileyen değişikliklerde",
+			"ci": "CI konfigürasyonlarında değişiklik",
+			"chore": "Diğer değişiklikler",
+			"revert": "Önceki bir commit geri alındığında"
+		},
+		"breakingTitle": "Breaking Change",
+		"breakingText": "Geriye dönük uyumu bozan değişikliklerde tür ya da kapsamdan sonra ! eklenir, alt bilgide de BREAKING CHANGE: ile neyin bozulduğu anlatılır. Sürüm araçları bunu major sürüm artışı olarak yorumlar.",
+		"examplesTitle": "Detaylı Örnekler",
+		"examples": {
+			"feat": {
+				"note": "(kullanıcı için yeni özellik)",
+				"code": "feat(auth): kullanıcı girişi özelliği eklendi"
+			},
+			"fix": {
+				"note": "(kullanıcı için hata düzeltmesi)",
+				"code": "fix(api): kullanıcı verisi çekme hatası giderildi"
+			},
+			"docs": {
+				"note": "(dokümantasyon değişiklikleri)",
+				"code": "docs: kurulum adımları güncellendi"
+			},
+			"style": {
+				"note": "(biçimlendirme, noktalı virgül eksikleri vb.; üretim kodu değişikliği yok)",
+				"code": "style: kod formatı düzenlendi"
+			},
+			"refactor": {
+				"note": "(üretim kodunun yeniden düzenlenmesi, örn. değişken yeniden adlandırma)",
+				"code": "refactor(user): değişken isimleri düzenlendi"
+			},
+			"test": {
+				"note": "(eksik testlerin eklenmesi, testlerin yeniden düzenlenmesi)",
+				"code": "test: kullanıcı girişi testleri eklendi"
+			},
+			"chore": {
+				"note": "(görev güncellemeleri vb.)",
+				"code": "chore: paket bağımlılıkları güncellendi"
+			}
+		}
+	}
+}

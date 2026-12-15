@@ -14,12 +14,15 @@ export const commitTypeEnum = z.enum([
 	'revert'
 ])
 
+// Hata mesajları çeviri anahtarıdır: messages/*.json içindeki form.errors.<anahtar>
 export const commitFormSchema = z.object({
-	type: commitTypeEnum.describe('Commit Türü'),
-	scope: z.string().min(1, 'Kapsam alanı zorunludur'),
-	description: z.string().min(1, 'Açıklama alanı zorunludur').max(100, 'Açıklama çok uzun'),
+	type: commitTypeEnum,
+	scope: z.string().min(1, 'scopeRequired'),
+	description: z.string().min(1, 'descriptionRequired').max(100, 'descriptionTooLong'),
 	body: z.string().optional(),
-	footer: z.string().optional()
+	footer: z.string().optional(),
+	breaking: z.boolean().optional(),
+	breakingDescription: z.string().optional()
 })
 
 export type CommitFormData = z.infer<typeof commitFormSchema>

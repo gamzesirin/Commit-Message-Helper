@@ -1,0 +1,108 @@
+{
+	"meta": {
+		"title": "Commit Message Helper"
+	},
+	"landing": {
+		"start": "Get Started"
+	},
+	"common": {
+		"toggleTheme": "Toggle theme",
+		"switchLanguage": "Türkçeye geç",
+		"otherLocale": "TR"
+	},
+	"tabs": {
+		"guide": "Guide",
+		"form": "Create Commit"
+	},
+	"form": {
+		"type": "Commit Type",
+		"typePlaceholder": "Select a commit type",
+		"scope": "Scope",
+		"scopePlaceholder": "Enter a scope (e.g. auth)",
+		"description": "Description",
+		"descriptionPlaceholder": "Enter a description",
+		"body": "Body (Optional)",
+		"bodyPlaceholder": "Detailed explanation",
+		"footer": "Footer (Optional)",
+		"footerPlaceholder": "e.g. Closes #123",
+		"breaking": "Breaking change",
+		"breakingHint": "A change that breaks backward compatibility. Adds ! to the header.",
+		"breakingDescription": "What breaks? (Optional)",
+		"breakingDescriptionPlaceholder": "e.g. v1 endpoints are removed",
+		"breakingDescriptionHint": "If filled in, it is added as a BREAKING CHANGE: footer.",
+		"preview": "Preview",
+		"headerLength": "Header length",
+		"headerOk": "The header is within the 50 character limit.",
+		"headerLong": "The header is over 50 characters. Try to stay under 72.",
+		"headerTooLong": "The header is over 72 characters and may be cut off in git tools.",
+		"requiredNote": "Fields marked with * are required",
+		"copy": "Copy",
+		"copyCommand": "Copy as git commit",
+		"copied": "Copied!",
+		"errors": {
+			"typeRequired": "A commit type is required",
+			"scopeRequired": "Scope is required",
+			"descriptionRequired": "Description is required",
+			"descriptionTooLong": "Description is too long"
+		}
+	},
+	"guide": {
+		"whatTitle": "What is Conventional Commits?",
+		"whatText": "Conventional Commits is a specification that gives commit messages a standard format. That format makes automated versioning and changelog generation possible.",
+		"whyTitle": "Why use it?",
+		"why": {
+			"version": "Automatic version bumps",
+			"changelog": "Automatic CHANGELOG generation",
+			"history": "A consistent commit history",
+			"review": "Easier code review"
+		},
+		"structureTitle": "Commit Message Structure",
+		"typesTitle": "Commit Types",
+		"types": {
+			"feat": "A new feature",
+			"fix": "A bug fix",
+			"docs": "Documentation-only changes",
+			"style": "Formatting changes (whitespace, punctuation, etc.)",
+			"refactor": "Code restructuring without behavior change",
+			"perf": "Performance improvements",
+			"test": "Adding or fixing tests",
+			"build": "Changes that affect the build system",
+			"ci": "Changes to CI configuration",
+			"chore": "Other changes",
+			"revert": "Reverting a previous commit"
+		},
+		"breakingTitle": "Breaking Change",
+		"breakingText": "For changes that break backward compatibility, add ! after the type or scope and explain what breaks in a BREAKING CHANGE: footer. Release tools treat this as a major version bump.",
+		"examplesTitle": "Detailed Examples",
+		"examples": {
+			"feat": {
+				"note": "(a new feature for the user)",
+				"code": "feat(auth): add user login"
+			},
+			"fix": {
+				"note": "(a bug fix for the user)",
+				"code": "fix(api): resolve user data fetch error"
+			},
+			"docs": {
+				"note": "(documentation changes)",
+				"code": "docs: update installation steps"
+			},
+			"style": {
+				"note": "(formatting, missing semicolons, etc.; no production code change)",
+				"code": "style: format code"
+			},
+			"refactor": {
+				"note": "(restructuring production code, e.g. renaming a variable)",
+				"code": "refactor(user): rename variables"
+			},
+			"test": {
+				"note": "(adding missing tests, refactoring tests)",
+				"code": "test: add user login tests"
+			},
+			"chore": {
+				"note": "(maintenance tasks, etc.)",
+				"code": "chore: update package dependencies"
+			}
+		}
+	}
+}

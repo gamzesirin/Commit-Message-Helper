@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslations } from 'next-intl'
 import { commitFormSchema, type CommitFormData, commitTypeEnum } from '@/lib/schemas/commit-form-schema'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -9,9 +10,18 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { PreviewBox } from '@/components/PreviewBox'
 import { CopyButton } from '@/components/CopyButton'
-import { generateCommitMessage } from '@/lib/generateCommitMessage'
+import {
+	generateCommitMessage,
+	getHeaderLength,
+	toGitCommitCommand,
+	HEADER_HARD_LIMIT,
+	HEADER_SOFT_LIMIT
+} from '@/lib/generateCommitMessage'
+
+type TextField = 'scope' | 'description' | 'body' | 'footer' | 'breakingDescription'
 
 export function CommitForm() {
+	const t = useTranslations('form')
 	const {
 		watch,
 		setValue,
@@ -24,37 +34,48 @@ export function CommitForm() {
 			scope: '',
 			description: '',
 			body: '',
-			footer: ''
+			footer: '',
+			breaking: false,
+			breakingDescription: ''
 		},
 		reValidateMode: 'onChange'
 	})
 
 	const formValues = watch()
 	const commitMessage = generateCommitMessage(formValues)
+	const headerLength = getHeaderLength(formValues)
 
 	const isRequiredFieldsFilled = Boolean(formValues.type && formValues.scope && formValues.description)
 
-	const handleInputChange =
-		(field: keyof CommitFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-			setValue(field, e.target.value, { shouldValidate: true })
-		}
+	const headerState =
+		headerLength > HEADER_HARD_LIMIT ? 'tooLong' : headerLength > HEADER_SOFT_LIMIT ? 'long' : 'ok'
+	const headerColor = {
+		ok: 'text-muted-foreground',
+		long: 'text-amber-600 dark:text-amber-400',
+		tooLong: 'text-red-500'
+	}[headerState]
+	const headerHint = { ok: t('headerOk'), long: t('headerLong'), tooLong: t('headerTooLong') }[headerState]
+
+	const handleInputChange = (field: TextField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		setValue(field, e.target.value, { shouldValidate: true })
+	}
 
 	return (
 		<div className="space-y-6">
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<div className="space-y-2">
 					<Label className="flex items-center">
-						Commit Türü
+						{t('type')}
 						<span className="text-red-500 ml-1">*</span>
 					</Label>
 					<Select
 						onValueChange={(value) => setValue('type', value as CommitFormData['type'], { shouldValidate: true })}
 					>
 						<SelectTrigger className={touchedFields.type && !formValues.type ? 'border-red-500' : ''}>
-							<SelectValue placeholder="Commit türü seçin" />
+							<SelectValue placeholder={t('typePlaceholder')} />
 						</SelectTrigger>
 						<SelectContent>
-							{Object.values(commitTypeEnum.enum).map((type) => (
+							{commitTypeEnum.options.map((type) => (
 								<SelectItem key={type} value={type}>
 									{type}
 								</SelectItem>
@@ -62,74 +83,128 @@ export function CommitForm() {
 						</SelectContent>
 					</Select>
 					{touchedFields.type && !formValues.type && (
-						<p className="text-sm text-red-500">Commit türü seçilmesi zorunludur</p>
+						<p className="text-sm text-red-500">{t('errors.typeRequired')}</p>
 					)}
 				</div>
 
 				<div className="space-y-2">
 					<Label className="flex items-center">
-						Kapsam
+						{t('scope')}
 						<span className="text-red-500 ml-1">*</span>
 					</Label>
 					<Input
 						value={formValues.scope || ''}
 						onChange={handleInputChange('scope')}
-						placeholder="Kapsam girin (örn: auth)"
+						placeholder={t('scopePlaceholder')}
 						className={`bg-white/50 dark:bg-neutral-900/50 ${
 							touchedFields.scope && errors.scope ? 'border-red-500' : ''
 						}`}
 					/>
-					{touchedFields.scope && errors.scope && <p className="text-sm text-red-500">{errors.scope.message}</p>}
+					{touchedFields.scope && errors.scope?.message && (
+						<p className="text-sm text-red-500">{t(`errors.${errors.scope.message}`)}</p>
+					)}
 				</div>
 			</div>
 
 			<div className="space-y-2">
 				<Label className="flex items-center">
-					Açıklama
+					{t('description')}
 					<span className="text-red-500 ml-1">*</span>
 				</Label>
 				<Input
 					value={formValues.description || ''}
 					onChange={handleInputChange('description')}
-					placeholder="Açıklama girin"
+					placeholder={t('descriptionPlaceholder')}
 					className={`bg-white/50 dark:bg-neutral-900/50 ${
 						touchedFields.description && errors.description ? 'border-red-500' : ''
 					}`}
 				/>
-				{touchedFields.description && errors.description && (
-					<p className="text-sm text-red-500">{errors.description.message}</p>
+				{touchedFields.description && errors.description?.message && (
+					<p className="text-sm text-red-500">{t(`errors.${errors.description.message}`)}</p>
 				)}
 			</div>
 
 			<div className="space-y-2">
-				<Label>Detay (Opsiyonel)</Label>
+				<Label>{t('body')}</Label>
 				<Textarea
 					value={formValues.body || ''}
 					onChange={handleInputChange('body')}
-					placeholder="Detaylı açıklama"
+					placeholder={t('bodyPlaceholder')}
 					rows={3}
 					className="bg-white/50 dark:bg-neutral-900/50 resize-none"
 				/>
 			</div>
 
+			<div className="space-y-3 rounded-md border border-neutral-200 dark:border-neutral-800 p-4">
+				<label className="flex items-start gap-3 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={Boolean(formValues.breaking)}
+						onChange={(e) => setValue('breaking', e.target.checked)}
+						className="mt-0.5 h-4 w-4 shrink-0 accent-neutral-900 dark:accent-neutral-100"
+					/>
+					<span className="space-y-1">
+						<span className="block text-sm font-medium leading-none">{t('breaking')}</span>
+						<span className="block text-sm text-muted-foreground">{t('breakingHint')}</span>
+					</span>
+				</label>
+
+				{formValues.breaking && (
+					<div className="space-y-2">
+						<Label>{t('breakingDescription')}</Label>
+						<Input
+							value={formValues.breakingDescription || ''}
+							onChange={handleInputChange('breakingDescription')}
+							placeholder={t('breakingDescriptionPlaceholder')}
+							className="bg-white/50 dark:bg-neutral-900/50"
+						/>
+						<p className="text-sm text-muted-foreground">{t('breakingDescriptionHint')}</p>
+					</div>
+				)}
+			</div>
+
 			<div className="space-y-2">
-				<Label>Alt Bilgi (Opsiyonel)</Label>
+				<Label>{t('footer')}</Label>
 				<Input
 					value={formValues.footer || ''}
 					onChange={handleInputChange('footer')}
-					placeholder="Örn: Closes #123"
+					placeholder={t('footerPlaceholder')}
 					className="bg-white/50 dark:bg-neutral-900/50"
 				/>
 			</div>
 
 			<div className="space-y-2">
-				<Label>Önizleme</Label>
+				<div className="flex items-baseline justify-between gap-4">
+					<Label>{t('preview')}</Label>
+					<span className={`text-xs font-mono tabular-nums ${headerColor}`} title={headerHint}>
+						{t('headerLength')}: {headerLength}/{headerState === 'ok' ? HEADER_SOFT_LIMIT : HEADER_HARD_LIMIT}
+					</span>
+				</div>
 				<PreviewBox message={commitMessage} />
+				{headerState !== 'ok' && (
+					<p className={`text-sm ${headerColor}`} role="status">
+						{headerHint}
+					</p>
+				)}
 			</div>
 
-			<div className="flex justify-between items-center">
-				<p className="text-sm text-muted-foreground">* ile işaretli alanlar zorunludur</p>
-				<CopyButton text={commitMessage} disabled={!isRequiredFieldsFilled} />
+			<div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
+				<p className="text-sm text-muted-foreground">{t('requiredNote')}</p>
+				<div className="flex flex-wrap gap-2">
+					<CopyButton
+						text={toGitCommitCommand(commitMessage)}
+						label={t('copyCommand')}
+						copiedLabel={t('copied')}
+						disabled={!isRequiredFieldsFilled}
+					/>
+					<CopyButton
+						text={commitMessage}
+						label={t('copy')}
+						copiedLabel={t('copied')}
+						disabled={!isRequiredFieldsFilled}
+						variant="default"
+					/>
+				</div>
 			</div>
 		</div>
 	)
