@@ -47,7 +47,7 @@ Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açarak
 
 ## Kullanım
 
-1. Ana sayfada "Hızlı Başlangıç" butonuna tıklayın
+1. Ana sayfada "Commit'ini yaz" butonuna tıklayın
 2. "Kılavuz" sekmesinden Conventional Commits hakkında bilgi alın
 3. "Commit Oluştur" sekmesinde:
    - Commit türünü seçin
